@@ -73,8 +73,28 @@ not clinically validated.
    package.
 3. Copy `copd_monitor/secrets.example.h` to `copd_monitor/secrets.h` and enter
    your WiFi name and password. `secrets.h` is listed in `.gitignore`.
-4. Open `copd_monitor/copd_monitor.ino`, then build and upload.
+4. Open `copd_monitor/copd_monitor.ino` (the other `.ino` files open as tabs), then
+   build and upload.
 5. Open the Serial Monitor to see the readings.
+
+## Code layout
+
+The sketch is split into tabs by job. The Arduino IDE joins all `.ino` files in
+the folder into one program, so they share the settings and global state that
+live in `copd_monitor.ino`.
+
+| File | What it does |
+|---|---|
+| `copd_monitor.ino` | Settings, global state, `setup()` and `loop()` |
+| `respiration.ino` | Flex sensor filtering, calibration, breath detection, respiration rate |
+| `max30102.ino` | Heart rate and SpO₂: start, restart, keep-alive, reading |
+| `temperature.ino` | NTC 10K temperature |
+| `alerts.ino` | Current alert level 0-3 from the four vital signs |
+| `early_warning.ino` | Sliding window and 5-minute trend forecast |
+| `connectivity.ino` | WiFi, MQTT publishing, optional ThingSpeak upload |
+| `display.ino` | OLED screen and Serial status output |
+| `helpers.ino` | Readiness checks, status text, JSON escaping, buzzer |
+| `secrets.example.h` | Placeholder for WiFi and ThingSpeak settings |
 
 ## MQTT message
 
@@ -103,8 +123,9 @@ Main fields:
 
 ## Known limitations
 
-- The whole firmware is one `.ino` file of about 3,000 lines. I would split it
-  into modules (sensors, alert logic, network) with more time.
+- The code is split into tabs by job, but they still share global variables in
+  `copd_monitor.ino`. With more time I would move each part into its own module
+  (`.h`/`.cpp`) with a small interface and add unit tests for the alert logic.
 - Uploading to ThingSpeak is optional and turned off (`ENABLE_THINGSPEAK 0`).
 - This is a student prototype. It has not been clinically validated and is not a
   medical device.
