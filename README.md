@@ -26,9 +26,11 @@ in [copd-dashboard](https://github.com/kiwi12345-nn/copd-dashboard).
 ## What the firmware does
 
 - **Respiration rate (RR):** reads a flex sensor every 20 ms, keeps a slowly
-  adapting baseline, detects a breath as a rise, a peak and a drop (with a 650 ms
-  debounce) and counts breaths over a 60-second window. Values outside 1–60
-  breaths/min are rejected.
+  adapting baseline and detects a breath as a rise, a peak and a drop (with a
+  650 ms debounce). After at least two valid breaths in a row it computes
+  RR = 60000 / T, where T is the average time between breaths in ms. The value
+  is cleared if no new breath is found for about 20 seconds. Values outside
+  1–60 breaths/min are rejected.
 - **Heart rate and SpO₂:** reads a DFRobot Gravity MAX30102 over I2C every 0.5 s.
   If the sensor stops returning values, the firmware restarts it.
 - **Temperature:** reads an NTC 10K thermistor on an ADC pin.
